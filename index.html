@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Lost & Found Management System</title>
+  <style>
+    /* ---------------------------------------------------------
+     1. BASE / RESET
+  --------------------------------------------------------- */
+    :root {
+      --ink: #1c2b2d;
+      --paper: #f6f4ee;
+      --panel: #ffffff;
+      --line: #d8d3c4;
+      --teal: #205a52;
+      --teal-dark: #163e38;
+      --amber: #c97a2b;
+      --lost: #a4402a;
+      --found: #205a52;
+      --muted: #6b6a5f;
+      --radius: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0 0 0.5rem 0;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ---------------------------------------------------------
+     2. SIDEBAR LAYOUT
+  --------------------------------------------------------- */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--teal-dark);
+      color: #e7e4d8;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 3px solid var(--amber);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1.25rem 1.15rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-brand .brand-logo {
+      height: 44px;
+      width: auto;
+      max-width: 90px;
+      object-fit: contain;
+    }
+
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .sidebar-brand-name {
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 0.68rem;
+      color: #9fb3ac;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0.75rem;
+    }
+
+    .sidebar-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      color: #cfd8d3;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sidebar-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .sidebar-link.active {
+      background: var(--amber);
+      color: #fff;
+    }
+
+    .sidebar-link.sidebar-link-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .sidebar-footer {
+      padding: 1rem 1.15rem 1.25rem 1.15rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .sidebar-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--amber);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-user-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .sidebar-user-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .sidebar-user-role {
+      font-size: 0.72rem;
+      color: #9fb3ac;
+    }
+
+    #logout-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #e7e4d8;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    #logout-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    #logout-btn:hover {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    /* ---- Main content column ---- */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .top-header h1 {
+      font-size: 1.1rem;
+      color: var(--teal-dark);
+      margin: 0;
+    }
+
+    .header-search {
+      position: relative;
+      flex: 1;
+      max-width: 380px;
+      min-width: 220px;
+    }
+
+    .header-search svg {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #7a8a84;
+      pointer-events: none;
+    }
+
+    .header-search input {
+      width: 100%;
+      height: 42px;
+      padding: 0.5rem 2.35rem 0.5rem 2.25rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .header-search input::placeholder {
+      color: #7a8a84;
+    }
+
+    .header-search input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(32, 90, 82, 0.15);
+    }
+
+    .header-search-clear {
+      position: absolute;
+      top: 50%;
+      right: 0.45rem;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .header-search-clear:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .content-scroll {
+      flex: 1;
+      max-width: 1250px;
+      width: 100%;
+      padding: 1.75rem 1.75rem 2.5rem 1.75rem;
+    }
+
+    /* ---------------------------------------------------------
+     3. LAYOUT WRAPPER
+  --------------------------------------------------------- */
+    main {
+      padding: 2rem 0 3rem 0;
+    }
+
+    section {
+      margin-bottom: 2.25rem;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-heading h2 {
+      font-size: 1.05rem;
+      color: var(--teal-dark);
+    }
+
+    .section-heading .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-right: 25px;
+    }
+
+    #my-reports-section .section-heading {
+      display: block;
+      margin-bottom: 1.15rem;
+    }
+
+    #my-reports-section .section-heading h2 {
+      font-size: 1.45rem;
+      margin-bottom: 0.35rem;
+    }
+
+    #my-reports-section .my-reports-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    /* ---------------------------------------------------------
+     4. DASHBOARD / COUNTERS
+  --------------------------------------------------------- */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+
+    .counter-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--teal);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      box-shadow: 0 8px 20px rgba(22, 62, 56, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .counter-card.lost {
+      border-top-color: var(--lost);
+    }
+
+    .counter-card.found {
+      border-top-color: var(--found);
+    }
+
+    .counter-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(22, 62, 56, 0.12);
+    }
+
+    .counter-icon {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(32, 90, 82, 0.12);
+      color: var(--teal);
+    }
+
+    .counter-card.lost .counter-icon {
+      background: rgba(164, 64, 42, 0.12);
+      color: var(--lost);
+    }
+
+    .counter-card.found .counter-icon {
+      background: rgba(32, 90, 82, 0.15);
+      color: var(--found);
+    }
+
+    .counter-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .counter-card .value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .counter-card .label {
+      margin-top: 0.3rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* ---------------------------------------------------------
+     5. SEARCH & FILTER BAR
+  --------------------------------------------------------- */
+    .filter-bar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.45fr) minmax(150px, 0.85fr) minmax(170px, 1fr) minmax(170px, 1fr) auto auto;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .filter-field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .filter-field input,
+    .filter-field select {
+      width: 100%;
+      height: 42px;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .filter-field input::placeholder {
+      color: #7a8a84;
+    }
+
+    .filter-field input:focus,
+    .filter-field select:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(32, 90, 82, 0.15);
+    }
+
+    #keyword-filter {
+      min-width: 0;
+    }
+
+    .filter-bar button {
+      height: 42px;
+      align-self: flex-end;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--teal);
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .filter-bar button.secondary {
+      background: transparent;
+      color: var(--teal);
+    }
+
+    /* ---------------------------------------------------------
+     6. ADD REPORT FORM (MODAL)
+  --------------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(13, 33, 30, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    @keyframes modalContentIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .modal-content {
+      position: relative;
+      background: var(--panel);
+      border-radius: 16px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.75rem 2rem 2rem 2rem;
+      animation: modalContentIn 0.25s ease both;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: #f1efe6;
+      color: var(--muted);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--lost);
+      color: #fff;
+    }
+
+    .form-panel {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    #report-form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem 1.25rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-group input::placeholder,
+    .field-group textarea::placeholder {
+      color: #7a8a84;
+      opacity: 1;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(32, 90, 82, 0.15);
+    }
+
+    .field-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .report-type-choice {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .report-type-choice label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .form-error {
+      grid-column: 1 / -1;
+      display: none;
+      background: #fbeae6;
+      border: 1px solid var(--lost);
+      color: var(--lost);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .form-actions button {
+      padding: 0.6rem 1.3rem;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      border: 1px solid var(--amber);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    /* ---------------------------------------------------------
+     7. REPORTS LIST / DISPLAY AREA
+  --------------------------------------------------------- */
+    #reports-list,
+    #recent-reports-list,
+    #my-reports-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+
+    #recent-reports-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    .section-link-button {
+      border: none;
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.2rem 0;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .section-link-button:hover {
+      color: var(--teal-dark);
+      transform: translateX(2px);
+    }
+
+    .page-view {
+      animation: pageViewIn 0.22s ease both;
+    }
+
+    @keyframes pageViewIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .management-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .management-header h2 {
+      color: var(--teal-dark);
+      font-size: 1.35rem;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .management-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .management-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .category-search {
+      width: min(280px, 100%);
+      height: 42px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 0.5rem 0.75rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .category-search:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(32, 90, 82, 0.15);
+    }
+
+    .category-primary-btn {
+      height: 42px;
+      padding: 0 1rem;
+      border: 1px solid var(--teal);
+      border-radius: 8px;
+      background: var(--teal);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .category-primary-btn:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      transform: translateY(-1px);
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .category-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1rem;
+      box-shadow: 0 8px 20px rgba(22, 62, 56, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      min-height: 190px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(22, 62, 56, 0.12);
+    }
+
+    .category-card.green {
+      border-top: 3px solid var(--found);
+    }
+
+    .category-card.orange {
+      border-top: 3px solid var(--amber);
+    }
+
+    .category-card.blue {
+      border-top: 3px solid #2563eb;
+    }
+
+    .category-card.gray {
+      border-top: 3px solid #64748b;
+    }
+
+    .category-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .category-title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .category-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex: 0 0 auto;
+    }
+
+    .category-title h3 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    .category-count-pill {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #f1efe6;
+      color: var(--teal-dark);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      white-space: nowrap;
+    }
+
+    .category-description {
+      color: #64748b;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin: 0;
+      flex: 1;
+    }
+
+    .category-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .category-action-btn {
+      min-width: 36px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 0.65rem;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .category-action-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .category-action-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .category-action-btn.delete:hover {
+      background: #fbeae6;
+      border-color: #f1c0b6;
+      color: var(--lost);
+    }
+
+    .category-form {
+      display: grid;
+      gap: 1rem;
+      padding: 1.25rem 1.6rem;
+    }
+
+    .category-form .field-group textarea {
+      min-height: 100px;
+    }
+
+    .category-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding: 0 1.6rem 1.35rem 1.6rem;
+    }
+
+    .placeholder-note {
+      grid-column: 1 / -1;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--panel);
+    }
+
+    /* Example of what a future report card will look like.
+     Kept here as reference/markup only — not injected yet. */
+    .report-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 6px 16px rgba(22, 62, 56, 0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .report-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(22, 62, 56, 0.12);
+    }
+
+    .report-card.lost {
+      border-top: 3px solid var(--lost);
+    }
+
+    .report-card.found {
+      border-top: 3px solid var(--found);
+    }
+
+    .report-card.claimed {
+      border-top: 3px solid #166534;
+    }
+
+    .report-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .report-card-top h3 {
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .report-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      color: #fff;
+      text-transform: capitalize;
+      letter-spacing: 0.02em;
+    }
+
+    .report-badge.lost {
+      background: var(--lost);
+    }
+
+    .report-badge.found {
+      background: var(--found);
+    }
+
+    .report-badge.claimed {
+      background: #166534;
+    }
+
+    .report-meta {
+      margin: 0.6rem 0 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.7rem;
+    }
+
+    .report-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #f1efe6;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    /* Icons for the Location and Date meta items, based on their
+       fixed position in the meta row (Category, Location, Date). */
+    .report-meta span:nth-of-type(2)::before {
+      content: '📍';
+      font-size: 0.85em;
+    }
+
+    .report-meta span:nth-of-type(3)::before {
+      content: '📅';
+      font-size: 0.85em;
+    }
+
+    .report-description {
+      margin: 0.65rem 0 0 0;
+      font-size: 0.9rem;
+      color: #64748b;
+      line-height: 1.5;
+      flex-grow: 1;
+    }
+
+    .report-contact {
+      margin: 0.6rem 0 0 0;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+
+    .report-card-actions {
+      margin-top: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .btn-view-details {
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--teal);
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-view-details:hover {
+      background: var(--teal-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(32, 90, 82, 0.25);
+    }
+
+    .btn-delete {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #9aa5a1;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-delete svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .btn-delete:hover {
+      background: #fbeae6;
+      color: var(--lost);
+    }
+
+    /* ---------------------------------------------------------
+     8. VIEW DETAILS MODAL
+  --------------------------------------------------------- */
+    .details-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: detailsOverlayIn 0.2s ease both;
+      pointer-events: auto;
+    }
+
+    #details-modal {
+      z-index: 140;
+    }
+
+    #details-modal .details-modal-card {
+      z-index: 141;
+    }
+
+    @keyframes detailsOverlayIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes detailsModalIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .details-modal-card {
+      position: relative;
+      z-index: 121;
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.32);
+      animation: detailsModalIn 0.24s ease both;
+      pointer-events: auto;
+    }
+
+    .details-modal-header {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.45rem 1.6rem 1rem 1.6rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .details-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-right: 2.25rem;
+    }
+
+    .details-title-row h2 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .details-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .details-status-badge.lost {
+      background: var(--lost);
+    }
+
+    .details-status-badge.found {
+      background: var(--found);
+    }
+
+    .details-status-badge.claimed {
+      background: #166534;
+    }
+
+    .details-close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 36px;
+      height: 36px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .details-close-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .details-close-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .details-modal-body {
+      padding: 1.3rem 1.6rem;
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .details-image-preview {
+      min-height: 150px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, rgba(32, 90, 82, 0.08), rgba(201, 122, 43, 0.08)),
+        #f8fafc;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .details-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .details-meta-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #334155;
+      min-width: 0;
+    }
+
+    .details-meta-pill svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin-top: 0.1rem;
+      color: var(--teal);
+    }
+
+    .details-meta-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .details-meta-label {
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .details-meta-value {
+      overflow-wrap: anywhere;
+      color: #1e293b;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .details-description-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .details-description-box h3 {
+      margin: 0 0 0.45rem 0;
+      color: #0f172a;
+      font-size: 0.95rem;
+    }
+
+    .details-description-box p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .details-description-box #details-description {
+      margin: 0;
+      color: #475569;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .details-modal-footer {
+      position: relative;
+      z-index: 122;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding: 1rem 1.6rem 1.35rem 1.6rem;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .details-action-primary,
+    .details-action-secondary,
+    .details-action-text {
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .details-action-primary {
+      padding: 0.65rem 1.05rem;
+      border: 1px solid #166534;
+      background: #166534;
+      color: #ffffff;
+    }
+
+    .details-action-primary:hover {
+      background: #14532d;
+      border-color: #14532d;
+      transform: translateY(-1px);
+    }
+
+    .details-action-secondary {
+      padding: 0.65rem 1.05rem;
+      border: 1px solid var(--teal);
+      background: transparent;
+      color: var(--teal);
+    }
+
+    .details-action-secondary:hover {
+      background: rgba(32, 90, 82, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .details-action-text {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #64748b;
+    }
+
+    .details-action-text:hover {
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    .catalog-modal-card {
+      width: min(1180px, 100%);
+      max-height: 92vh;
+    }
+
+    .catalog-modal-card .filter-bar {
+      margin: 1.25rem 1.6rem 0 1.6rem;
+    }
+
+    .catalog-modal-card #reports-list {
+      padding: 1.25rem 1.6rem 1.6rem 1.6rem;
+    }
+
+    .details-edit-field {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      padding: 0.55rem 0.65rem;
+    }
+
+    .details-edit-field:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(32, 90, 82, 0.14);
+    }
+
+    .details-title-row .details-edit-field {
+      min-width: min(360px, 100%);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    textarea.details-edit-field {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    /* ---------------------------------------------------------
+     9. FOOTER
+  --------------------------------------------------------- */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.25rem 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ---------------------------------------------------------
+     10. LOGIN SCREEN
+  --------------------------------------------------------- */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(201, 122, 43, 0.30), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(32, 90, 82, 0.35), transparent 40%),
+        radial-gradient(circle at 80% 88%, rgba(201, 122, 43, 0.18), transparent 45%),
+        radial-gradient(circle at 10% 85%, rgba(32, 90, 82, 0.4), transparent 45%),
+        linear-gradient(160deg, var(--teal-dark) 0%, #0d211e 100%);
+    }
+
+    /* Subtle ambient mesh dots for extra depth, purely decorative */
+    #login-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 26px 26px;
+      pointer-events: none;
+    }
+
+    @keyframes loginPanelIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .login-panel {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      background: var(--panel);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      padding: 2.5rem 2.1rem 2.25rem 2.1rem;
+      max-width: 380px;
+      width: 100%;
+      animation: loginPanelIn 0.5s ease both;
+    }
+
+    .login-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--amber), #f0b76a, var(--amber));
+    }
+
+    .login-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .login-brand-row .brand-logo {
+      height: 52px;
+      max-width: 110px;
+      filter: drop-shadow(0 8px 16px rgba(22, 62, 56, 0.25));
+    }
+
+    .login-brand-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .login-brand-name {
+      font-weight: 700;
+      color: var(--teal-dark);
+      font-size: 1.02rem;
+    }
+
+    .login-brand-sub {
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #55655f;
+    }
+
+    .login-panel h1 {
+      font-size: 1.45rem;
+      color: var(--teal-dark);
+      text-align: center;
+      margin: 0 0 0.4rem 0;
+    }
+
+    .login-panel .login-subtitle {
+      margin: 0 0 1.75rem 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #55655f;
+    }
+
+    .login-role-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      padding: 0.25rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .login-role-tab {
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      background: transparent;
+      color: #55655f;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .login-role-tab:hover {
+      color: var(--teal-dark);
+      background: #eef3f1;
+    }
+
+    .login-role-tab.active {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(32, 90, 82, 0.22);
+    }
+
+    .login-role-tab:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    #login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    #login-form .field-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    #login-form .field-group input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+      margin-top: 0.4rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #login-form .field-group input::placeholder {
+      color: #7a8a84;
+      opacity: 1;
+    }
+
+    #login-form .field-group input:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(201, 122, 43, 0.18);
+    }
+
+    /* Password field with a Show/Hide toggle icon inside it */
+    .password-field-wrap {
+      position: relative;
+      margin-top: 0.4rem;
+    }
+
+    .password-field-wrap input {
+      margin-top: 0;
+      padding-right: 2.6rem;
+    }
+
+    #toggle-password-btn {
+      position: absolute;
+      top: 50%;
+      right: 0.55rem;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #7a8a84;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    #toggle-password-btn:hover {
+      color: var(--teal-dark);
+      background: #f1efe6;
+    }
+
+    #toggle-password-btn:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 1px;
+    }
+
+    #toggle-password-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .forgot-password-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.5rem;
+    }
+
+    #forgot-password-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    #forgot-password-link:hover {
+      text-decoration: underline;
+      color: var(--teal-dark);
+    }
+
+    #forgot-password-link:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    #login-form .btn-primary {
+      width: 100%;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: linear-gradient(135deg, #d98a3d, var(--amber));
+      border: none;
+      box-shadow: 0 10px 22px rgba(201, 122, 43, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      margin-top: 0.25rem;
+    }
+
+    #login-form .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(201, 122, 43, 0.45);
+    }
+
+    #login-form .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(201, 122, 43, 0.35);
+    }
+
+    #login-form .btn-primary:focus-visible {
+      outline: 2px solid var(--teal-dark);
+      outline-offset: 2px;
+    }
+
+    #login-error {
+      display: none;
+      background: #fbeae6;
+      border: 1px solid var(--lost);
+      color: var(--lost);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    #login-error.visible {
+      display: block;
+    }
+
+    /* ---------------------------------------------------------
+     10. RESPONSIVE
+  --------------------------------------------------------- */
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        border-right: none;
+        border-bottom: 3px solid var(--amber);
+      }
+
+      .sidebar-brand {
+        border-bottom: none;
+        padding: 0.5rem 0;
+        flex: 1 1 auto;
+      }
+
+      .sidebar-nav {
+        order: 3;
+        flex: 1 1 100%;
+        padding: 0.5rem 0;
+      }
+
+      .sidebar-nav ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .sidebar-footer {
+        flex-direction: row;
+        align-items: center;
+        border-top: none;
+        padding: 0.5rem 0;
+        gap: 0.75rem;
+      }
+
+      #logout-btn {
+        width: auto;
+      }
+
+      .top-header {
+        padding: 0.85rem 1.25rem;
+      }
+
+      .content-scroll {
+        padding: 1.25rem 1.25rem 2rem 1.25rem;
+      }
+
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #recent-reports-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .categories-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .management-header {
+        flex-direction: column;
+      }
+
+      .management-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      #report-form {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-logo {
+        height: 40px;
+        max-width: 100px;
+      }
+
+      .modal-content {
+        padding: 1.5rem 1.25rem 1.75rem 1.25rem;
+      }
+
+      .details-modal-card {
+        border-radius: 14px;
+      }
+
+      .details-modal-header,
+      .details-modal-body,
+      .details-modal-footer {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+      }
+
+      .details-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .details-meta-pill {
+        border-radius: 14px;
+      }
+
+      .details-modal-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+
+      #recent-reports-list {
+        grid-template-columns: 1fr;
+      }
+
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .category-search,
+      .category-primary-btn {
+        width: 100%;
+      }
+
+      .category-form-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================================================
+       LOGIN SCREEN (shown before the main app)
+  ========================================================== -->
+  <div id="login-screen">
+    <div class="login-panel">
+      <div class="login-brand-row">
+        <img src="lostandfoundlogo.png" alt="Campus Lost &amp; Found logo" class="brand-logo">
+        <div class="login-brand-text">
+          <span class="login-brand-name">Campus Lost &amp; Found</span>
+          <span class="login-brand-sub">Management System</span>
+        </div>
+      </div>
+      <h1>Campus Portal Sign In</h1>
+      <p class="login-subtitle">Sign in using your campus credentials</p>
+
+      <form id="login-form">
+        <div id="login-error">Invalid username or password.</div>
+
+        <div class="login-role-toggle" role="tablist" aria-label="Select account type">
+          <button type="button" class="login-role-tab active" id="student-login-tab" data-login-role="student"
+            role="tab" aria-selected="true">Student</button>
+          <button type="button" class="login-role-tab" id="admin-login-tab" data-login-role="admin" role="tab"
+            aria-selected="false">Admin</button>
+        </div>
+
+        <div class="field-group">
+          <label for="login-username">Student ID / Username</label>
+          <input type="text" id="login-username" name="login-username" autocomplete="username"
+            placeholder="Enter Student ID or Email">
+        </div>
+
+        <div class="field-group">
+          <label for="login-password">Password</label>
+          <div class="password-field-wrap">
+            <input type="password" id="login-password" name="login-password" autocomplete="current-password"
+              placeholder="Enter your password">
+            <button type="button" id="toggle-password-btn" aria-label="Show password" aria-pressed="false">
+              <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="hidden">
+                <path
+                  d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a18.7 18.7 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                </path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="forgot-password-row">
+            <a href="#" id="forgot-password-link">Forgot Password?</a>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APPLICATION (hidden until login succeeds)
+  ========================================================== -->
+  <div id="app-container" class="hidden">
+    <div class="app-shell">
+
+      <!-- =========================================================
+         SIDEBAR
+      ========================================================== -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="lostandfoundlogo.png" alt="Campus Lost &amp; Found logo" class="brand-logo">
+          <div class="sidebar-brand-text">
+            <span class="sidebar-brand-name">Campus Lost &amp; Found</span>
+            <span class="sidebar-brand-sub">Management System</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <ul>
+            <li>
+              <a href="#dashboard-section" class="sidebar-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="9"></rect>
+                  <rect x="14" y="3" width="7" height="5"></rect>
+                  <rect x="14" y="12" width="7" height="9"></rect>
+                  <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a href="#add-report-section" id="nav-add-report-link" class="sidebar-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="12" y1="8" x2="12" y2="16"></line>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                Add Report
+              </a>
+            </li>
+            <li>
+              <a href="#reports-section" class="sidebar-link" id="nav-browse-items-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                Browse Items
+              </a>
+            </li>
+            <li id="my-reports-nav-item" class="hidden">
+              <a href="#my-reports-section" class="sidebar-link" id="nav-my-reports-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="16" y2="17"></line>
+                </svg>
+                My Reports
+              </a>
+            </li>
+            <li>
+              <a href="#categories-section" class="sidebar-link" id="nav-categories-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path
+                    d="M20.59 13.41L11 3.83A2 2 0 0 0 9.59 3.24H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.83z">
+                  </path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                Categories
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <div class="sidebar-user-avatar" id="sidebar-user-avatar">A</div>
+            <div class="sidebar-user-text">
+              <span class="sidebar-user-name" id="sidebar-user-name">Admin</span>
+              <span class="sidebar-user-role" id="sidebar-user-role">Admin</span>
+            </div>
+          </div>
+          <button type="button" id="logout-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <!-- =========================================================
+         MAIN CONTENT
+      ========================================================== -->
+      <div class="main-content">
+        <header class="top-header">
+          <h1>Dashboard</h1>
+          <div class="header-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="header-search-input" placeholder="Search reports...">
+            <button type="button" class="header-search-clear hidden" id="header-search-clear-btn"
+              aria-label="Clear search">&times;</button>
+          </div>
+        </header>
+
+        <main class="content-scroll">
+
+          <!-- =====================================================
+         DASHBOARD / COUNTERS
+         Future JS: update the three .value spans below with
+         live counts (e.g. document.getElementById('total-count').textContent = ...)
+    ====================================================== -->
+          <section id="dashboard-section">
+            <div class="section-heading">
+              <h2>Dashboard Overview</h2>
+              <span class="hint">Counts will update automatically once reports are added</span>
+            </div>
+            <div class="dashboard">
+              <div class="counter-card">
+                <div class="counter-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="value" id="total-count">0</div>
+                  <div class="label">Total Reports</div>
+                </div>
+              </div>
+              <div class="counter-card lost">
+                <div class="counter-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+                <div>
+                  <div class="value" id="lost-count">0</div>
+                  <div class="label">Lost Items</div>
+                </div>
+              </div>
+              <div class="counter-card found">
+                <div class="counter-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M20 6L9 17l-5-5"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="value" id="found-count">0</div>
+                  <div class="label">Found Items</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         ADD REPORT FORM (MODAL)
+         Future JS: attach a submit handler to #report-form
+         that reads all field values, builds a report object,
+         and adds it to the reports list (and later, storage).
+    ====================================================== -->
+          <section id="add-report-section" class="modal-overlay hidden">
+            <div class="modal-content">
+              <button type="button" class="modal-close" id="close-add-report-btn"
+                aria-label="Close Add Report dialog">&times;</button>
+
+              <div class="section-heading">
+                <h2>Add a Report</h2>
+                <span class="hint">Fill in the details of a lost or found item</span>
+              </div>
+              <div class="form-panel">
+                <form id="report-form">
+
+                  <div class="form-error" id="form-error-message"></div>
+
+                  <div class="field-group">
+                    <label for="item-name">Item Name</label>
+                    <input type="text" id="item-name" name="item-name" placeholder="e.g. Blue Backpack">
+                  </div>
+
+                  <div class="field-group">
+                    <label>Report Type</label>
+                    <div class="report-type-choice">
+                      <label><input type="radio" name="report-type" value="lost" checked> Lost</label>
+                      <label><input type="radio" name="report-type" value="found"> Found</label>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="item-category">Category</label>
+                    <select id="item-category" name="item-category">
+                      <option value="">Select a category</option>
+                      <option value="electronics">Electronics</option>
+                      <option value="documents">Documents / IDs</option>
+                      <option value="accessories">Accessories</option>
+                      <option value="clothing">Clothing</option>
+                      <option value="bags">Bags</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="item-location">Location</label>
+                    <input type="text" id="item-location" name="item-location"
+                      placeholder="e.g. Main Library, 2nd Floor">
+                  </div>
+
+                  <div class="field-group">
+                    <label for="item-date">Date</label>
+                    <input type="date" id="item-date" name="item-date">
+                  </div>
+
+                  <div class="field-group">
+                    <label for="item-contact">Contact Information</label>
+                    <input type="text" id="item-contact" name="item-contact" placeholder="Email or phone number">
+                  </div>
+
+                  <div class="field-group full">
+                    <label for="item-description">Description</label>
+                    <textarea id="item-description" name="item-description"
+                      placeholder="Add distinguishing details (color, brand, contents, etc.)"></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn-primary" id="submit-report-btn">Submit Report</button>
+                    <button type="reset" class="btn-reset">Clear Form</button>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         VIEW DETAILS MODAL
+    ====================================================== -->
+          <section id="details-modal" class="details-modal-overlay hidden" aria-hidden="true">
+            <div class="details-modal-card" role="dialog" aria-modal="true" aria-labelledby="details-modal-title">
+              <div class="details-modal-header">
+                <div class="details-title-row">
+                  <h2 id="details-modal-title">Item Details</h2>
+                  <span id="details-status-badge" class="details-status-badge lost">Lost</span>
+                </div>
+                <button type="button" class="details-close-btn" id="details-close-btn" aria-label="Close details modal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="details-modal-body">
+                <div class="details-image-preview">Optional item image preview</div>
+
+                <div class="details-meta-grid">
+                  <div class="details-meta-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 7h-9"></path>
+                      <path d="M14 17H5"></path>
+                      <circle cx="17" cy="17" r="3"></circle>
+                      <circle cx="7" cy="7" r="3"></circle>
+                    </svg>
+                    <span class="details-meta-text">
+                      <span class="details-meta-label">Category</span>
+                      <span class="details-meta-value" id="details-category">-</span>
+                    </span>
+                  </div>
+
+                  <div class="details-meta-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span class="details-meta-text">
+                      <span class="details-meta-label">Location</span>
+                      <span class="details-meta-value" id="details-location">-</span>
+                    </span>
+                  </div>
+
+                  <div class="details-meta-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <path d="M16 2v4"></path>
+                      <path d="M8 2v4"></path>
+                      <path d="M3 10h18"></path>
+                    </svg>
+                    <span class="details-meta-text">
+                      <span class="details-meta-label">Date</span>
+                      <span class="details-meta-value" id="details-date">-</span>
+                    </span>
+                  </div>
+
+                  <div class="details-meta-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.12.9.32 1.77.6 2.61a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.47-1.12a2 2 0 0 1 2.11-.45c.84.28 1.71.48 2.61.6A2 2 0 0 1 22 16.92Z">
+                      </path>
+                    </svg>
+                    <span class="details-meta-text">
+                      <span class="details-meta-label">Contact</span>
+                      <span class="details-meta-value" id="details-contact">-</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="details-description-box">
+                  <h3>Full Description</h3>
+                  <div id="details-description">No description provided.</div>
+                </div>
+              </div>
+
+              <div class="details-modal-footer">
+                <button type="button" class="details-action-primary" id="details-claim-btn">Mark as Claimed</button>
+                <button type="button" class="details-action-secondary" id="details-edit-btn">Edit Report</button>
+                <button type="button" class="details-action-text" id="details-footer-close-btn">Close</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         ALL SUBMITTED REPORTS MODAL
+    ====================================================== -->
+          <section id="catalog-modal" class="details-modal-overlay hidden" aria-hidden="true">
+            <div class="details-modal-card catalog-modal-card" role="dialog" aria-modal="true"
+              aria-labelledby="catalog-modal-title">
+              <div class="details-modal-header">
+                <div class="details-title-row">
+                  <h2 id="catalog-modal-title">All Submitted Reports</h2>
+                </div>
+                <button type="button" class="details-close-btn" id="catalog-close-btn"
+                  aria-label="Close all submitted reports modal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <section id="filter-section">
+                <div class="filter-bar">
+                  <div class="filter-field">
+                    <label for="keyword-filter">Search Keyword</label>
+                    <input type="text" id="keyword-filter" placeholder="Search item name or description">
+                  </div>
+                  <div class="filter-field">
+                    <label for="type-filter">Report Type</label>
+                    <select id="type-filter">
+                      <option value="all">All</option>
+                      <option value="lost">Lost</option>
+                      <option value="found">Found</option>
+                    </select>
+                  </div>
+                  <div class="filter-field">
+                    <label for="filter-category">Category</label>
+                    <select id="filter-category">
+                      <option value="all">All Categories</option>
+                      <option value="electronics">Electronics</option>
+                      <option value="documents">Documents / IDs</option>
+                      <option value="accessories">Accessories</option>
+                      <option value="clothing">Clothing</option>
+                      <option value="bags">Bags</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div class="filter-field">
+                    <label for="filter-location">Location</label>
+                    <input type="text" id="filter-location" placeholder="e.g. Library">
+                  </div>
+                  <button type="button" id="apply-filters">Apply Filters</button>
+                  <button type="button" id="clear-filter-btn" class="secondary">Clear</button>
+                </div>
+              </section>
+
+              <div id="reports-list">
+                <div class="placeholder-note">
+                  No reports yet. Once the form is connected, submitted items will be listed here as cards.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         ADD / EDIT CATEGORY MODAL
+    ====================================================== -->
+          <section id="category-modal" class="details-modal-overlay hidden" aria-hidden="true">
+            <div class="details-modal-card" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+              <div class="details-modal-header">
+                <div class="details-title-row">
+                  <h2 id="category-modal-title">Add New Category</h2>
+                </div>
+                <button type="button" class="details-close-btn" id="category-modal-close-btn"
+                  aria-label="Close category modal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <form id="category-form" class="category-form">
+                <div class="field-group">
+                  <label for="category-name-input">Category Name</label>
+                  <input type="text" id="category-name-input" placeholder="e.g. Keys">
+                </div>
+
+                <div class="field-group">
+                  <label for="category-icon-input">Category Icon</label>
+                  <select id="category-icon-input">
+                    <option value="💻">Laptop</option>
+                    <option value="👕">Shirt</option>
+                    <option value="🎒">Bag</option>
+                    <option value="🔑">Key</option>
+                    <option value="📄">File</option>
+                    <option value="🎧">Headphones</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="category-theme-input">Badge Color/Theme</label>
+                  <select id="category-theme-input">
+                    <option value="green">Green</option>
+                    <option value="orange">Orange</option>
+                    <option value="blue">Blue</option>
+                    <option value="gray">Gray</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="category-description-input">Description</label>
+                  <textarea id="category-description-input"
+                    placeholder="Describe what belongs in this category"></textarea>
+                </div>
+              </form>
+
+              <div class="category-form-actions">
+                <button type="button" class="details-action-text" id="cancel-category-btn">Cancel</button>
+                <button type="submit" form="category-form" class="details-action-primary">Save Category</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         RECENT REPORTS DISPLAY AREA
+    ====================================================== -->
+          <section id="reports-section">
+            <div class="section-heading">
+              <h2 id="recent-reports-heading">Recent Reports</h2>
+              <button type="button" class="section-link-button" id="view-all-reports-btn">View All &rarr;</button>
+            </div>
+            <div id="recent-reports-list">
+              <div class="placeholder-note">
+                No reports yet. Once the form is connected, submitted items will be listed here as cards.
+              </div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         MY REPORTS DISPLAY AREA
+    ====================================================== -->
+          <section id="my-reports-section" class="page-view hidden">
+            <div class="section-heading">
+              <h2>My Reports</h2>
+              <p class="my-reports-description">
+                View the lost and found reports submitted by the currently logged-in Student account.
+              </p>
+            </div>
+            <div id="my-reports-list">
+              <div class="placeholder-note">No reports submitted yet.</div>
+            </div>
+          </section>
+
+          <!-- =====================================================
+         CATEGORIES MANAGEMENT PAGE
+    ====================================================== -->
+          <section id="categories-section" class="page-view hidden">
+            <div class="management-header">
+              <div>
+                <h2>Categories Management</h2>
+                <p>Organize and manage classification tags for reported items.</p>
+              </div>
+              <div class="management-actions">
+                <button type="button" class="category-primary-btn" id="add-category-btn">+ Add New Category</button>
+              </div>
+            </div>
+            <div class="categories-grid" id="categories-grid"></div>
+          </section>
+
+        </main>
+
+        <footer>
+          Campus Lost &amp; Found Management System &mdash; IT 415 Group Project
+        </footer>
+      </div> <!-- /.main-content -->
+    </div> <!-- /.app-shell -->
+  </div> <!-- /#app-container -->
+
+  <script>
+    // ---------------------------------------------------------
+    // 0. ADMIN LOGIN / LOGOUT (classroom demo only)
+    // ---------------------------------------------------------
+    // Hardcoded demo credentials — NOT real authentication.
+    const DEMO_USERNAME = 'admin';
+    const DEMO_PASSWORD = 'admin123';
+    const STUDENT_USERNAME = 'student';
+    const STUDENT_PASSWORD = 'student123';
+
+    // Key used to remember login state in sessionStorage. Because
+    // it's sessionStorage (not localStorage), this is forgotten
+    // automatically when the browser tab is closed.
+    const SESSION_KEY = 'campusLostAndFoundLoggedIn';
+    const ROLE_KEY = 'campusLostAndFoundRole';
+    const USERNAME_KEY = 'campusLostAndFoundUsername';
+
+    const loginScreen = document.getElementById('login-screen');
+    const appContainer = document.getElementById('app-container');
+    const loginForm = document.getElementById('login-form');
+    const loginError = document.getElementById('login-error');
+    const loginUsernameInput = document.getElementById('login-username');
+    const loginPasswordInput = document.getElementById('login-password');
+    const logoutBtn = document.getElementById('logout-btn');
+    const sidebarUserAvatar = document.getElementById('sidebar-user-avatar');
+    const sidebarUserName = document.getElementById('sidebar-user-name');
+    const sidebarUserRole = document.getElementById('sidebar-user-role');
+    const togglePasswordBtn = document.getElementById('toggle-password-btn');
+    const eyeIcon = document.getElementById('eye-icon');
+    const eyeOffIcon = document.getElementById('eye-off-icon');
+    const forgotPasswordLink = document.getElementById('forgot-password-link');
+    const loginRoleTabs = document.querySelectorAll('.login-role-tab');
+
+    function showApp() {
+      loginScreen.classList.add('hidden');
+      appContainer.classList.remove('hidden');
+      window.setTimeout(function () {
+        applyRoleNavigation();
+      }, 0);
+    }
+
+    function updateUserRoleDisplay(role) {
+      const displayRole = role === 'student' ? 'Student' : 'Admin';
+      sidebarUserAvatar.textContent = displayRole.charAt(0);
+      sidebarUserName.textContent = displayRole;
+      sidebarUserRole.textContent = displayRole;
+    }
+
+    function getCurrentRole() {
+      return (sessionStorage.getItem(ROLE_KEY) || 'admin').toLowerCase();
+    }
+
+    function isAdminUser() {
+      return getCurrentRole() === 'admin';
+    }
+
+    function getCurrentUsername() {
+      return sessionStorage.getItem(USERNAME_KEY) || (getCurrentRole() === 'student' ? STUDENT_USERNAME : DEMO_USERNAME);
+    }
+
+    function normalizeUsername(username) {
+      return String(username || '').trim().toLowerCase();
+    }
+
+    function canEditReport(report) {
+      if (!report) {
+        return false;
+      }
+
+      return isAdminUser() || (
+        getCurrentRole() === 'student' &&
+        normalizeUsername(report.ownerUsername) === normalizeUsername(getCurrentUsername())
+      );
+    }
+
+    function showLoginScreen() {
+      appContainer.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+    }
+
+    function showLoginError() {
+      loginError.classList.add('visible');
+    }
+
+    function hideLoginError() {
+      loginError.classList.remove('visible');
+    }
+
+    function setLoginRoleTab(role) {
+      loginRoleTabs.forEach(function (tab) {
+        const isActive = tab.getAttribute('data-login-role') === role;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
+
+      loginUsernameInput.placeholder = role === 'admin' ? 'Enter Admin Username' : 'Enter Student ID or Email';
+    }
+
+    function getSelectedLoginRole() {
+      const activeTab = document.querySelector('.login-role-tab.active');
+      return activeTab ? activeTab.getAttribute('data-login-role') : 'student';
+    }
+
+    loginRoleTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        setLoginRoleTab(tab.getAttribute('data-login-role'));
+        loginUsernameInput.focus();
+      });
+    });
+
+    // Show/Hide Password toggle: flips the input's type between
+    // 'password' and 'text' and swaps which eye icon is visible.
+    togglePasswordBtn.addEventListener('click', function () {
+      const isCurrentlyHidden = loginPasswordInput.type === 'password';
+
+      loginPasswordInput.type = isCurrentlyHidden ? 'text' : 'password';
+      eyeIcon.classList.toggle('hidden', isCurrentlyHidden);
+      eyeOffIcon.classList.toggle('hidden', !isCurrentlyHidden);
+      togglePasswordBtn.setAttribute('aria-pressed', String(isCurrentlyHidden));
+      togglePasswordBtn.setAttribute('aria-label', isCurrentlyHidden ? 'Hide password' : 'Show password');
+    });
+
+    // "Forgot Password?" is a placeholder for this classroom demo —
+    // there's no real account/password-reset system behind it.
+    forgotPasswordLink.addEventListener('click', function (event) {
+      event.preventDefault();
+      alert('This is a classroom demo. Please contact your instructor to reset the admin password.');
+    });
+
+    loginForm.addEventListener('submit', function (event) {
+      // Stop the browser from reloading the page on submit
+      event.preventDefault();
+
+      const enteredUsername = loginUsernameInput.value.trim();
+      const enteredPassword = loginPasswordInput.value;
+      const selectedLoginRole = getSelectedLoginRole();
+      const isAdminLogin = selectedLoginRole === 'admin' && enteredUsername === DEMO_USERNAME && enteredPassword === DEMO_PASSWORD;
+      const isStudentLogin = selectedLoginRole === 'student' && enteredUsername === STUDENT_USERNAME && enteredPassword === STUDENT_PASSWORD;
+
+      if (isAdminLogin || isStudentLogin) {
+        const currentRole = isStudentLogin ? 'student' : 'admin';
+        hideLoginError();
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        sessionStorage.setItem(ROLE_KEY, currentRole);
+        sessionStorage.setItem(USERNAME_KEY, enteredUsername);
+        updateUserRoleDisplay(currentRole);
+        showApp();
+        showDashboardView();
+        applyRoleNavigation();
+        renderReports();
+        renderMyReports();
+      } else {
+        showLoginError();
+      }
+    });
+
+    logoutBtn.addEventListener('click', function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(ROLE_KEY);
+      sessionStorage.removeItem(USERNAME_KEY);
+      loginForm.reset();
+      hideLoginError();
+      setLoginRoleTab('student');
+
+      // Reset the password field back to masked/hidden state
+      loginPasswordInput.type = 'password';
+      eyeIcon.classList.remove('hidden');
+      eyeOffIcon.classList.add('hidden');
+      togglePasswordBtn.setAttribute('aria-pressed', 'false');
+      togglePasswordBtn.setAttribute('aria-label', 'Show password');
+
+      showLoginScreen();
+    });
+
+    // On page load, check whether this tab already has a valid
+    // login session. If so, skip straight to the app; otherwise
+    // the login screen (visible by default) stays showing.
+    if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+      updateUserRoleDisplay(sessionStorage.getItem(ROLE_KEY) || 'admin');
+      showApp();
+    }
+
+    // ---------------------------------------------------------
+    // 1. DATA STORAGE
+    // ---------------------------------------------------------
+    // In-memory array holding every submitted report.
+    // Each report looks like:
+    // { id, itemName, type, category, location, date, description, contact }
+    // On page load this is filled in from localStorage (see
+    // loadReports() below), so reports now survive a refresh.
+    const reports = [];
+
+    // Simple counter used to build unique IDs (id1, id2, id3, ...)
+    let nextReportId = 1;
+
+    // Key used to store/retrieve the reports array in localStorage
+    const STORAGE_KEY = 'campusLostAndFoundReports';
+
+    const CATEGORY_STORAGE_KEY = 'campusLostAndFoundCategories';
+    const categories = [
+      {
+        id: 'electronics',
+        name: 'Electronics',
+        icon: '💻',
+        theme: 'blue',
+        description: 'Phones, laptops, chargers, calculators, and other campus devices.'
+      },
+      {
+        id: 'clothing',
+        name: 'Clothing',
+        icon: '👕',
+        theme: 'green',
+        description: 'Jackets, shirts, uniforms, caps, and other wearable items.'
+      },
+      {
+        id: 'bags',
+        name: 'Bags',
+        icon: '🎒',
+        theme: 'orange',
+        description: 'Backpacks, tote bags, lunch bags, and pouches.'
+      },
+      {
+        id: 'keys',
+        name: 'Keys',
+        icon: '🔑',
+        theme: 'gray',
+        description: 'House keys, locker keys, keychains, and access keys.'
+      },
+      {
+        id: 'documents',
+        name: 'Documents / IDs',
+        icon: '📄',
+        theme: 'blue',
+        description: 'Student IDs, forms, notebooks, permits, and printed documents.'
+      },
+      {
+        id: 'accessories',
+        name: 'Accessories',
+        icon: '🎧',
+        theme: 'green',
+        description: 'Headphones, watches, wallets, jewelry, glasses, and small personal items.'
+      },
+      {
+        id: 'other',
+        name: 'Other',
+        icon: '📦',
+        theme: 'gray',
+        description: 'Items that do not clearly fit another category.'
+      }
+    ];
+    let activeCategoryEditId = null;
+    let activeCategorySearch = '';
+
+    // Writes the current reports array to localStorage as JSON.
+    // Called after every add and delete so saved data always
+    // matches what's in memory.
+    function saveReports() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      } catch (error) {
+        // Saving can fail (e.g. storage disabled or full) — log it
+        // but don't crash the app over a failed save.
+        console.error('Could not save reports to localStorage:', error);
+      }
+    }
+
+    // Reads any saved reports from localStorage into the in-memory
+    // `reports` array. Called once when the page loads.
+    function loadReports() {
+      const rawData = localStorage.getItem(STORAGE_KEY);
+
+      // Nothing saved yet — start with an empty array (already
+      // the default state of `reports`, so there's nothing to do)
+      if (!rawData) {
+        return;
+      }
+
+      try {
+        const savedReports = JSON.parse(rawData);
+
+        // Guard against corrupted data that isn't actually an array
+        if (!Array.isArray(savedReports)) {
+          throw new Error('Saved reports data is not an array');
+        }
+
+        // Copy each saved report into the in-memory array
+        savedReports.forEach(function (report) {
+          reports.push(report);
+        });
+
+        // Make sure new reports get IDs that don't collide with
+        // any loaded ones. IDs look like "r1", "r2", ... — find the
+        // highest number used so far and continue from there.
+        let highestId = 0;
+        reports.forEach(function (report) {
+          const numericPart = parseInt(String(report.id).replace('r', ''), 10);
+          if (!isNaN(numericPart) && numericPart > highestId) {
+            highestId = numericPart;
+          }
+        });
+        nextReportId = highestId + 1;
+
+      } catch (error) {
+        // Corrupted or unreadable data — log it, ignore it, and
+        // continue with an empty reports array instead of crashing.
+        console.error('Could not load saved reports, starting fresh:', error);
+      }
+    }
+
+    function saveCategories() {
+      try {
+        localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categories));
+      } catch (error) {
+        console.error('Could not save categories to localStorage:', error);
+      }
+    }
+
+    function loadCategories() {
+      const rawData = localStorage.getItem(CATEGORY_STORAGE_KEY);
+      if (!rawData) {
+        return;
+      }
+
+      try {
+        const savedCategories = JSON.parse(rawData);
+        if (!Array.isArray(savedCategories)) {
+          throw new Error('Saved categories data is not an array');
+        }
+
+        categories.length = 0;
+        savedCategories.forEach(function (category) {
+          categories.push(category);
+        });
+      } catch (error) {
+        console.error('Could not load saved categories, using defaults:', error);
+      }
+    }
+
+    function toCategoryId(name) {
+      return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'category';
+    }
+
+    function getCategoryName(categoryId) {
+      const category = categories.find(function (item) { return item.id === categoryId; });
+      return category ? category.name : categoryId;
+    }
+
+    function updateCategoryOptions() {
+      const itemCategorySelect = document.getElementById('item-category');
+      const filterCategorySelect = document.getElementById('filter-category');
+
+      itemCategorySelect.innerHTML = '<option value="">Select a category</option>';
+      filterCategorySelect.innerHTML = '<option value="all">All Categories</option>';
+
+      categories.forEach(function (category) {
+        itemCategorySelect.innerHTML += '<option value="' + escapeAttribute(category.id) + '">' + escapeHtml(category.name) + '</option>';
+        filterCategorySelect.innerHTML += '<option value="' + escapeAttribute(category.id) + '">' + escapeHtml(category.name) + '</option>';
+      });
+    }
+
+    // ---------------------------------------------------------
+    // Element references
+    // ---------------------------------------------------------
+    const reportForm = document.getElementById('report-form');
+    const formErrorMessage = document.getElementById('form-error-message');
+    const reportsList = document.getElementById('reports-list');
+    const recentReportsList = document.getElementById('recent-reports-list');
+    const recentReportsHeading = document.getElementById('recent-reports-heading');
+    const headerSearchInput = document.getElementById('header-search-input');
+    const headerSearchClearBtn = document.getElementById('header-search-clear-btn');
+    const catalogModal = document.getElementById('catalog-modal');
+    const catalogCloseBtn = document.getElementById('catalog-close-btn');
+    const navBrowseItemsLink = document.getElementById('nav-browse-items-link');
+    const navCategoriesLink = document.getElementById('nav-categories-link');
+    const viewAllReportsBtn = document.getElementById('view-all-reports-btn');
+    const topHeaderTitle = document.querySelector('.top-header h1');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const reportsSection = document.getElementById('reports-section');
+    const myReportsSection = document.getElementById('my-reports-section');
+    const myReportsList = document.getElementById('my-reports-list');
+    const categoriesSection = document.getElementById('categories-section');
+    const categoriesGrid = document.getElementById('categories-grid');
+    const myReportsNavItem = document.getElementById('my-reports-nav-item');
+    const navMyReportsLink = document.getElementById('nav-my-reports-link');
+    const addCategoryBtn = document.getElementById('add-category-btn');
+    const categoryModal = document.getElementById('category-modal');
+    const categoryModalTitle = document.getElementById('category-modal-title');
+    const categoryModalCloseBtn = document.getElementById('category-modal-close-btn');
+    const categoryForm = document.getElementById('category-form');
+    const categoryNameInput = document.getElementById('category-name-input');
+    const categoryIconInput = document.getElementById('category-icon-input');
+    const categoryThemeInput = document.getElementById('category-theme-input');
+    const categoryDescriptionInput = document.getElementById('category-description-input');
+    const cancelCategoryBtn = document.getElementById('cancel-category-btn');
+    const detailsModal = document.getElementById('details-modal');
+    const detailsModalTitle = document.getElementById('details-modal-title');
+    const detailsStatusBadge = document.getElementById('details-status-badge');
+    const detailsCategory = document.getElementById('details-category');
+    const detailsLocation = document.getElementById('details-location');
+    const detailsDate = document.getElementById('details-date');
+    const detailsContact = document.getElementById('details-contact');
+    const detailsDescription = document.getElementById('details-description');
+    const detailsCloseBtn = document.getElementById('details-close-btn');
+    const detailsClaimBtn = document.getElementById('details-claim-btn');
+    const detailsEditBtn = document.getElementById('details-edit-btn');
+    const detailsFooterCloseBtn = document.getElementById('details-footer-close-btn');
+    let activeDetailsReportId = null;
+    let detailsEditMode = false;
+
+    const totalCountEl = document.getElementById('total-count');
+    const lostCountEl = document.getElementById('lost-count');
+    const foundCountEl = document.getElementById('found-count');
+
+    // ---------------------------------------------------------
+    // 1b. ADD REPORT MODAL
+    // ---------------------------------------------------------
+    // "Add Report" now opens the form as an overlay instead of
+    // sitting permanently in the page. This only controls when the
+    // modal is shown/hidden — it doesn't touch how the form itself
+    // validates or saves data.
+    const addReportSection = document.getElementById('add-report-section');
+    const navAddReportLink = document.getElementById('nav-add-report-link');
+    const closeAddReportBtn = document.getElementById('close-add-report-btn');
+
+    function openAddReportModal() {
+      addReportSection.classList.remove('hidden');
+    }
+
+    function closeAddReportModal() {
+      addReportSection.classList.add('hidden');
+    }
+
+    navAddReportLink.addEventListener('click', function (event) {
+      event.preventDefault();
+      openAddReportModal();
+    });
+
+    closeAddReportBtn.addEventListener('click', closeAddReportModal);
+
+    // Clicking the dark overlay itself (not the modal card) closes it
+    addReportSection.addEventListener('click', function (event) {
+      if (event.target === addReportSection) {
+        closeAddReportModal();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 2. FORM HANDLING
+    // ---------------------------------------------------------
+    reportForm.addEventListener('submit', function (event) {
+      // Stop the browser from reloading the page on submit
+      event.preventDefault();
+
+      // Read the current values from each field
+      const itemName = document.getElementById('item-name').value.trim();
+      const reportTypeInput = reportForm.querySelector('input[name="report-type"]:checked');
+      const reportType = reportTypeInput ? reportTypeInput.value : '';
+      const category = document.getElementById('item-category').value;
+      const location = document.getElementById('item-location').value.trim();
+      const date = document.getElementById('item-date').value;
+      const description = document.getElementById('item-description').value.trim();
+      const contact = document.getElementById('item-contact').value.trim();
+
+      // Validate required fields. All fields except description are required.
+      if (!itemName || !reportType || !category || !location || !date || !contact) {
+        showFormError('Please fill in all required fields before submitting.');
+        return;
+      }
+
+      // Validation passed — clear any previous error message
+      hideFormError();
+
+      // Build the report object
+      const newReport = {
+        id: 'r' + nextReportId,
+        itemName: itemName,
+        type: reportType,
+        category: category,
+        location: location,
+        date: date,
+        description: description,
+        contact: contact
+      };
+
+      if (getCurrentRole() === 'student') {
+        newReport.ownerUsername = getCurrentUsername();
+      }
+
+      nextReportId++;
+
+      // Store it in the in-memory array
+      reports.push(newReport);
+
+      // Persist the updated array so it survives a page refresh
+      saveReports();
+
+      // Refresh the visible list and dashboard counters
+      renderReports();
+      renderMyReports();
+      updateDashboard();
+
+      // Clear the form for the next entry
+      reportForm.reset();
+
+      // Close the modal now that the report has been added
+      closeAddReportModal();
+    });
+
+    function showFormError(message) {
+      formErrorMessage.textContent = message;
+      formErrorMessage.classList.add('visible');
+    }
+
+    function hideFormError() {
+      formErrorMessage.textContent = '';
+      formErrorMessage.classList.remove('visible');
+    }
+
+    // ---------------------------------------------------------
+    // 3. RENDERING THE REPORTS LIST
+    // ---------------------------------------------------------
+    // Tracks the keyword currently applied via the Apply Filters
+    // button. Empty string means "no filter — show everything".
+    let activeKeyword = '';
+    let activeHeaderSearch = '';
+
+    // Tracks the Report Type currently applied via the Apply
+    // Filters button. 'all' means "no type restriction".
+    let activeTypeFilter = 'all';
+
+    // Tracks the Category currently applied via the Apply Filters
+    // button. 'all' means "no category restriction".
+    let activeCategoryFilter = 'all';
+
+    // Tracks the Location text currently applied via the Apply
+    // Filters button. Empty string means "no location restriction".
+    let activeLocationFilter = '';
+
+    // Returns the reports that should currently be visible, based
+    // on activeKeyword, activeTypeFilter, activeCategoryFilter, and
+    // activeLocationFilter. This never changes the original
+    // `reports` array — it only reads from it and returns a new
+    // filtered array.
+    function getFilteredReports() {
+      return reports.filter(function (report) {
+        // Report Type check: skip reports that don't match the
+        // selected type, unless "all" is selected.
+        const typeMatches = activeTypeFilter === 'all' || report.type === activeTypeFilter;
+        if (!typeMatches) {
+          return false;
+        }
+
+        // Category check: skip reports that don't match the
+        // selected category, unless "all" is selected.
+        const categoryMatches = activeCategoryFilter === 'all' || report.category === activeCategoryFilter;
+        if (!categoryMatches) {
+          return false;
+        }
+
+        // Location check: skip reports whose location doesn't
+        // contain the filter text, unless no location filter is set.
+        // Case-insensitive, same approach as the keyword search.
+        if (activeLocationFilter) {
+          const locationFilterLower = activeLocationFilter.toLowerCase();
+          const locationMatches = report.location.toLowerCase().includes(locationFilterLower);
+          if (!locationMatches) {
+            return false;
+          }
+        }
+
+        // Keyword check: skip reports whose name/description don't
+        // contain the keyword, unless no keyword is set.
+        if (!activeKeyword) {
+          return true;
+        }
+        const keyword = activeKeyword.toLowerCase();
+        const nameMatch = report.itemName.toLowerCase().includes(keyword);
+        const descriptionMatch = report.description.toLowerCase().includes(keyword);
+        return nameMatch || descriptionMatch;
+      });
+    }
+
+    function createReportCard(report) {
+      const card = document.createElement('div');
+      card.className = 'report-card ' + report.type;
+      // Store the report's id on the card element itself so the
+      // delete button (or any future button) can find it later.
+      card.setAttribute('data-id', report.id);
+
+      card.innerHTML =
+        '<div class="report-card-top">' +
+        '<h3>' + escapeHtml(report.itemName) + '</h3>' +
+        '<span class="report-badge ' + report.type + '">' + report.type + '</span>' +
+        '</div>' +
+        '<p class="report-meta">' +
+        '<span>Category: ' + escapeHtml(getCategoryName(report.category)) + '</span>' +
+        '<span>Location: ' + escapeHtml(report.location) + '</span>' +
+        '<span>Date: ' + escapeHtml(report.date) + '</span>' +
+        '</p>' +
+        (report.description ? '<p class="report-description">' + escapeHtml(report.description) + '</p>' : '') +
+        '<p class="report-contact">Contact: ' + escapeHtml(report.contact) + '</p>' +
+        '<div class="report-card-actions">' +
+        '<button type="button" class="btn-view-details" data-id="' + report.id + '">View Details</button>' +
+        (isAdminUser() ? '<button type="button" class="btn-delete" data-id="' + report.id + '" aria-label="Delete report" title="Delete report">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<polyline points="3 6 5 6 21 6"></polyline>' +
+          '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>' +
+          '<path d="M10 11v6"></path>' +
+          '<path d="M14 11v6"></path>' +
+          '<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>' +
+          '</svg>' +
+          '</button>' : '') +
+        '</div>';
+
+      return card;
+    }
+
+    function renderReportCards(container, reportItems, emptyMessage) {
+      container.innerHTML = '';
+
+      if (reportItems.length === 0) {
+        container.innerHTML = '<div class="placeholder-note">' + emptyMessage + '</div>';
+        return;
+      }
+
+      reportItems.forEach(function (report) {
+        container.appendChild(createReportCard(report));
+      });
+    }
+
+    function getHeaderSearchResults() {
+      const query = activeHeaderSearch.toLowerCase();
+
+      return reports.filter(function (report) {
+        const titleMatch = report.itemName.toLowerCase().includes(query);
+        const categoryMatch = getCategoryName(report.category).toLowerCase().includes(query);
+        const locationMatch = report.location.toLowerCase().includes(query);
+        const descriptionMatch = report.description.toLowerCase().includes(query);
+        return titleMatch || categoryMatch || locationMatch || descriptionMatch;
+      });
+    }
+
+    function renderReports() {
+      const recentReports = activeHeaderSearch
+        ? getHeaderSearchResults()
+        : reports.slice(-4).reverse();
+
+      recentReportsHeading.textContent = activeHeaderSearch
+        ? 'Search Results for "' + activeHeaderSearch + '"'
+        : 'Recent Reports';
+
+      headerSearchClearBtn.classList.toggle('hidden', !activeHeaderSearch);
+
+      renderReportCards(
+        recentReportsList,
+        recentReports,
+        activeHeaderSearch
+          ? 'No reports found matching your search.'
+          : 'No reports yet. Once the form is connected, submitted items will be listed here as cards.'
+      );
+
+      if (reports.length === 0) {
+        renderReportCards(
+          reportsList,
+          [],
+          'No reports yet. Once the form is connected, submitted items will be listed here as cards.'
+        );
+        return;
+      }
+
+      renderReportCards(
+        reportsList,
+        getFilteredReports(),
+        'No matching reports found.'
+      );
+    }
+
+    function getMyReports() {
+      const currentUsername = getCurrentUsername();
+      return reports.filter(function (report) {
+        return report.ownerUsername === currentUsername;
+      });
+    }
+
+    function renderMyReports() {
+      renderReportCards(
+        myReportsList,
+        getMyReports(),
+        'No reports submitted yet.'
+      );
+    }
+
+    function renderCategories() {
+      const keyword = activeCategorySearch.toLowerCase();
+      const visibleCategories = categories.filter(function (category) {
+        return !keyword || category.name.toLowerCase().includes(keyword);
+      });
+
+      categoriesGrid.innerHTML = '';
+      headerSearchClearBtn.classList.toggle('hidden', !activeCategorySearch);
+
+      if (visibleCategories.length === 0) {
+        categoriesGrid.innerHTML = '<div class="placeholder-note">No categories found.</div>';
+        return;
+      }
+
+      visibleCategories.forEach(function (category) {
+        const itemCount = reports.filter(function (report) { return report.category === category.id; }).length;
+        const card = document.createElement('div');
+        card.className = 'category-card ' + category.theme;
+        card.setAttribute('data-id', category.id);
+
+        card.innerHTML =
+          '<div class="category-card-header">' +
+          '<div class="category-title">' +
+          '<span class="category-icon">' + escapeHtml(category.icon) + '</span>' +
+          '<h3>' + escapeHtml(category.name) + '</h3>' +
+          '</div>' +
+          '<span class="category-count-pill">' + itemCount + (itemCount === 1 ? ' Item' : ' Items') + '</span>' +
+          '</div>' +
+          '<p class="category-description">' + escapeHtml(category.description) + '</p>' +
+          '<div class="category-card-actions">' +
+          '<button type="button" class="category-action-btn edit" data-id="' + escapeAttribute(category.id) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M12 20h9"></path>' +
+          '<path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>' +
+          '</svg>' +
+          'Edit</button>' +
+          '<button type="button" class="category-action-btn delete" data-id="' + escapeAttribute(category.id) + '" aria-label="Delete category">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<polyline points="3 6 5 6 21 6"></polyline>' +
+          '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>' +
+          '<path d="M10 11v6"></path>' +
+          '<path d="M14 11v6"></path>' +
+          '</svg>' +
+          '</button>' +
+          '</div>';
+
+        categoriesGrid.appendChild(card);
+      });
+    }
+
+    // Small helper to avoid inserting raw user text as HTML
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = value;
+      return div.innerHTML;
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showDashboardView() {
+      dashboardSection.classList.remove('hidden');
+      reportsSection.classList.remove('hidden');
+      myReportsSection.classList.add('hidden');
+      categoriesSection.classList.add('hidden');
+      topHeaderTitle.textContent = 'Dashboard';
+      headerSearchInput.placeholder = 'Search reports...';
+      headerSearchInput.value = activeHeaderSearch;
+      headerSearchClearBtn.classList.toggle('hidden', !activeHeaderSearch);
+      document.querySelectorAll('.sidebar-link').forEach(function (link) {
+        link.classList.remove('active');
+      });
+      document.querySelector('a[href="#dashboard-section"]').classList.add('active');
+    }
+
+    function applyRoleNavigation() {
+      const isAdmin = isAdminUser();
+      const categoriesNavItem = navCategoriesLink.closest('li');
+
+      categoriesNavItem.classList.toggle('hidden', !isAdmin);
+      categoriesNavItem.setAttribute('aria-hidden', String(!isAdmin));
+      categoriesNavItem.style.display = isAdmin ? '' : 'none';
+
+      myReportsNavItem.classList.toggle('hidden', isAdmin);
+      myReportsNavItem.setAttribute('aria-hidden', String(isAdmin));
+      myReportsNavItem.style.display = isAdmin ? 'none' : '';
+
+      if (!isAdmin && !categoriesSection.classList.contains('hidden')) {
+        showDashboardView();
+      }
+
+      if (isAdmin && !myReportsSection.classList.contains('hidden')) {
+        showDashboardView();
+      }
+    }
+
+    function showCategoriesView() {
+      if (!isAdminUser()) {
+        showDashboardView();
+        return;
+      }
+
+      dashboardSection.classList.add('hidden');
+      reportsSection.classList.add('hidden');
+      myReportsSection.classList.add('hidden');
+      categoriesSection.classList.remove('hidden');
+      topHeaderTitle.textContent = 'Categories Management';
+      headerSearchInput.placeholder = 'Search categories...';
+      headerSearchInput.value = activeCategorySearch;
+      renderCategories();
+      document.querySelectorAll('.sidebar-link').forEach(function (link) {
+        link.classList.remove('active');
+      });
+      navCategoriesLink.classList.add('active');
+    }
+
+    function showMyReportsView() {
+      if (isAdminUser()) {
+        showDashboardView();
+        return;
+      }
+
+      dashboardSection.classList.add('hidden');
+      reportsSection.classList.add('hidden');
+      categoriesSection.classList.add('hidden');
+      myReportsSection.classList.remove('hidden');
+      topHeaderTitle.textContent = 'My Reports';
+      headerSearchInput.placeholder = 'Search reports...';
+      headerSearchInput.value = '';
+      activeHeaderSearch = '';
+      headerSearchClearBtn.classList.add('hidden');
+      renderMyReports();
+
+      document.querySelectorAll('.sidebar-link').forEach(function (link) {
+        link.classList.remove('active');
+      });
+      navMyReportsLink.classList.add('active');
+    }
+
+    function openCategoryModal(categoryId) {
+      if (!isAdminUser()) {
+        return;
+      }
+
+      const category = categories.find(function (item) { return item.id === categoryId; });
+      activeCategoryEditId = category ? category.id : null;
+      categoryModalTitle.textContent = category ? 'Edit Category' : 'Add New Category';
+      categoryNameInput.value = category ? category.name : '';
+      categoryIconInput.value = category ? category.icon : '💻';
+      categoryThemeInput.value = category ? category.theme : 'green';
+      categoryDescriptionInput.value = category ? category.description : '';
+      categoryModal.classList.remove('hidden');
+      categoryModal.setAttribute('aria-hidden', 'false');
+      categoryNameInput.focus();
+    }
+
+    function closeCategoryModal() {
+      activeCategoryEditId = null;
+      categoryModal.classList.add('hidden');
+      categoryModal.setAttribute('aria-hidden', 'true');
+      categoryForm.reset();
+    }
+
+    function saveCategoryFromForm() {
+      if (!isAdminUser()) {
+        return;
+      }
+
+      const name = categoryNameInput.value.trim();
+      const icon = categoryIconInput.value;
+      const theme = categoryThemeInput.value;
+      const description = categoryDescriptionInput.value.trim();
+
+      if (!name || !description) {
+        alert('Please enter a category name and description.');
+        return;
+      }
+
+      if (activeCategoryEditId) {
+        const category = categories.find(function (item) { return item.id === activeCategoryEditId; });
+        if (category) {
+          category.name = name;
+          category.icon = icon;
+          category.theme = theme;
+          category.description = description;
+        }
+      } else {
+        let id = toCategoryId(name);
+        let suffix = 2;
+        while (categories.some(function (item) { return item.id === id; })) {
+          id = toCategoryId(name) + '-' + suffix;
+          suffix++;
+        }
+
+        categories.push({
+          id: id,
+          name: name,
+          icon: icon,
+          theme: theme,
+          description: description
+        });
+      }
+
+      saveCategories();
+      updateCategoryOptions();
+      renderCategories();
+      closeCategoryModal();
+    }
+
+    document.querySelector('a[href="#dashboard-section"]').addEventListener('click', function (event) {
+      event.preventDefault();
+      showDashboardView();
+    });
+
+    navCategoriesLink.addEventListener('click', function (event) {
+      event.preventDefault();
+      showCategoriesView();
+    });
+
+    navMyReportsLink.addEventListener('click', function (event) {
+      event.preventDefault();
+      showMyReportsView();
+    });
+
+    addCategoryBtn.addEventListener('click', function () {
+      if (!isAdminUser()) {
+        return;
+      }
+
+      openCategoryModal();
+    });
+
+    categoryModalCloseBtn.addEventListener('click', closeCategoryModal);
+    cancelCategoryBtn.addEventListener('click', closeCategoryModal);
+
+    categoryModal.addEventListener('click', function (event) {
+      if (event.target === categoryModal) {
+        closeCategoryModal();
+      }
+    });
+
+    categoryForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      saveCategoryFromForm();
+    });
+
+    categoriesGrid.addEventListener('click', function (event) {
+      if (!isAdminUser()) {
+        return;
+      }
+
+      const editButton = event.target.closest('.category-action-btn.edit');
+      const deleteButton = event.target.closest('.category-action-btn.delete');
+      const categoryCard = event.target.closest('.category-card');
+
+      if (editButton) {
+        openCategoryModal(editButton.getAttribute('data-id'));
+        return;
+      }
+
+      if (deleteButton) {
+        const categoryId = deleteButton.getAttribute('data-id');
+        const linkedReports = reports.filter(function (report) { return report.category === categoryId; }).length;
+
+        if (linkedReports > 0) {
+          alert('This category is linked to active reports and cannot be deleted yet.');
+          return;
+        }
+
+        const confirmed = confirm('Delete this category?');
+        if (!confirmed) {
+          return;
+        }
+
+        const index = categories.findIndex(function (category) { return category.id === categoryId; });
+        if (index !== -1) {
+          categories.splice(index, 1);
+        }
+
+        saveCategories();
+        updateCategoryOptions();
+        renderCategories();
+        return;
+      }
+
+      if (categoryCard) {
+        openCatalogModalForCategory(categoryCard.getAttribute('data-id'));
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 3b. VIEW DETAILS MODAL
+    // ---------------------------------------------------------
+    function openModal(reportId) {
+      const report = reports.find(function (item) { return item.id === reportId; });
+      if (!report) {
+        return;
+      }
+
+      activeDetailsReportId = reportId;
+      showDetailsReadOnly(report);
+
+      detailsModal.classList.remove('hidden');
+      detailsModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function showDetailsReadOnly(report) {
+      detailsEditMode = false;
+      detailsModalTitle.textContent = report.itemName;
+      detailsStatusBadge.textContent = report.type;
+      detailsStatusBadge.className = 'details-status-badge ' + report.type;
+      detailsCategory.textContent = getCategoryName(report.category) || '-';
+      detailsLocation.textContent = report.location || '-';
+      detailsDate.textContent = report.date || '-';
+      detailsContact.textContent = report.contact || '-';
+      detailsDescription.textContent = report.description || 'No description provided.';
+      detailsClaimBtn.textContent = report.type === 'claimed' ? 'Mark as Unclaimed' : 'Mark as Claimed';
+      detailsEditBtn.textContent = 'Edit Report';
+      const canClaimReport = isAdminUser();
+      const canEditCurrentReport = canEditReport(report);
+      detailsClaimBtn.classList.toggle('hidden', !canClaimReport);
+      detailsEditBtn.classList.toggle('hidden', !canEditCurrentReport);
+      detailsClaimBtn.disabled = !canClaimReport;
+      detailsEditBtn.disabled = !canEditCurrentReport;
+      detailsClaimBtn.setAttribute('aria-hidden', String(!canClaimReport));
+      detailsEditBtn.setAttribute('aria-hidden', String(!canEditCurrentReport));
+    }
+
+    function showDetailsEditForm(report) {
+      if (!canEditReport(report)) {
+        return;
+      }
+
+      detailsEditMode = true;
+      detailsModalTitle.innerHTML =
+        '<input type="text" class="details-edit-field" id="details-edit-title" value="' + escapeAttribute(report.itemName) + '">';
+      let categoryOptions = '';
+      categories.forEach(function (category) {
+        categoryOptions += '<option value="' + escapeAttribute(category.id) + '">' + escapeHtml(category.name) + '</option>';
+      });
+      detailsCategory.innerHTML =
+        '<select class="details-edit-field" id="details-edit-category">' + categoryOptions + '</select>';
+      detailsLocation.innerHTML =
+        '<input type="text" class="details-edit-field" id="details-edit-location" value="' + escapeAttribute(report.location) + '">';
+      detailsDate.innerHTML =
+        '<input type="date" class="details-edit-field" id="details-edit-date" value="' + escapeAttribute(report.date) + '">';
+      detailsContact.innerHTML =
+        '<input type="text" class="details-edit-field" id="details-edit-contact" value="' + escapeAttribute(report.contact) + '">';
+      detailsDescription.innerHTML =
+        '<textarea class="details-edit-field" id="details-edit-description">' + escapeHtml(report.description || '') + '</textarea>';
+
+      document.getElementById('details-edit-category').value = report.category;
+      detailsEditBtn.textContent = 'Save Changes';
+      document.getElementById('details-edit-title').focus();
+    }
+
+    function saveDetailsChanges() {
+      const report = reports.find(function (item) { return item.id === activeDetailsReportId; });
+      if (!report || !canEditReport(report)) {
+        return;
+      }
+
+      const editedTitle = document.getElementById('details-edit-title').value.trim();
+      const editedCategory = document.getElementById('details-edit-category').value;
+      const editedLocation = document.getElementById('details-edit-location').value.trim();
+      const editedDate = document.getElementById('details-edit-date').value;
+      const editedContact = document.getElementById('details-edit-contact').value.trim();
+      const editedDescription = document.getElementById('details-edit-description').value.trim();
+
+      if (!editedTitle || !editedCategory || !editedLocation || !editedDate || !editedContact) {
+        alert('Please fill in the title, category, location, date, and contact fields before saving.');
+        return;
+      }
+
+      report.itemName = editedTitle;
+      report.category = editedCategory;
+      report.location = editedLocation;
+      report.date = editedDate;
+      report.contact = editedContact;
+      report.description = editedDescription;
+
+      saveReports();
+      renderReports();
+      renderMyReports();
+      updateDashboard();
+      showDetailsReadOnly(report);
+    }
+
+    function closeModal() {
+      activeDetailsReportId = null;
+      detailsEditMode = false;
+      detailsModal.classList.add('hidden');
+      detailsModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function openCatalogModal() {
+      renderReports();
+      catalogModal.classList.remove('hidden');
+      catalogModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function openCatalogModalForCategory(categoryId) {
+      keywordFilterInput.value = '';
+      typeFilterSelect.value = 'all';
+      categoryFilterSelect.value = categoryId;
+      locationFilterInput.value = '';
+
+      activeKeyword = '';
+      activeTypeFilter = 'all';
+      activeCategoryFilter = categoryId;
+      activeLocationFilter = '';
+
+      openCatalogModal();
+    }
+
+    function closeCatalogModal() {
+      catalogModal.classList.add('hidden');
+      catalogModal.setAttribute('aria-hidden', 'true');
+    }
+
+    navBrowseItemsLink.addEventListener('click', function (event) {
+      event.preventDefault();
+      openCatalogModal();
+    });
+
+    viewAllReportsBtn.addEventListener('click', openCatalogModal);
+    catalogCloseBtn.addEventListener('click', closeCatalogModal);
+
+    catalogModal.addEventListener('click', function (event) {
+      if (event.target === catalogModal) {
+        closeCatalogModal();
+      }
+    });
+
+    function handleReportDetailsClick(event) {
+      if (!event.target.classList.contains('btn-view-details')) {
+        return;
+      }
+
+      openModal(event.target.getAttribute('data-id'));
+    }
+
+    reportsList.addEventListener('click', handleReportDetailsClick);
+    recentReportsList.addEventListener('click', handleReportDetailsClick);
+    myReportsList.addEventListener('click', handleReportDetailsClick);
+
+    detailsCloseBtn.addEventListener('click', closeModal);
+    detailsFooterCloseBtn.addEventListener('click', closeModal);
+
+    detailsClaimBtn.addEventListener('click', function () {
+      if (!isAdminUser()) {
+        return;
+      }
+
+      const report = reports.find(function (item) { return item.id === activeDetailsReportId; });
+      if (!report) {
+        return;
+      }
+
+      if (report.type === 'claimed') {
+        report.type = report.previousType || 'lost';
+        delete report.previousType;
+      } else {
+        report.previousType = report.type;
+        report.type = 'claimed';
+      }
+
+      saveReports();
+      renderReports();
+      renderMyReports();
+      updateDashboard();
+      showDetailsReadOnly(report);
+    });
+
+    detailsEditBtn.addEventListener('click', function () {
+      const report = reports.find(function (item) { return item.id === activeDetailsReportId; });
+      if (!report || !canEditReport(report)) {
+        return;
+      }
+
+      if (detailsEditMode) {
+        saveDetailsChanges();
+      } else {
+        showDetailsEditForm(report);
+      }
+    });
+
+    detailsModal.addEventListener('click', function (event) {
+      if (event.target === detailsModal) {
+        closeModal();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 4. KEYWORD SEARCH + REPORT TYPE + CATEGORY + LOCATION FILTERS
+    // ---------------------------------------------------------
+    const keywordFilterInput = document.getElementById('keyword-filter');
+    const typeFilterSelect = document.getElementById('type-filter');
+    const categoryFilterSelect = document.getElementById('filter-category');
+    const locationFilterInput = document.getElementById('filter-location');
+    const applyFiltersBtn = document.getElementById('apply-filters');
+    const clearFiltersBtn = document.getElementById('clear-filter-btn');
+
+    applyFiltersBtn.addEventListener('click', function () {
+      // Save the current keyword, Report Type, Category, and
+      // Location, then re-render. renderReports() reads all four
+      // through getFilteredReports(), so this is the only step
+      // needed to apply (or clear, if reset to blank/"all") the
+      // filters.
+      activeKeyword = keywordFilterInput.value.trim();
+      activeTypeFilter = typeFilterSelect.value;
+      activeCategoryFilter = categoryFilterSelect.value;
+      activeLocationFilter = locationFilterInput.value.trim();
+      renderReports();
+    });
+
+    clearFiltersBtn.addEventListener('click', function () {
+      // Reset the input/select elements themselves...
+      keywordFilterInput.value = '';
+      typeFilterSelect.value = 'all';
+      categoryFilterSelect.value = 'all';
+      locationFilterInput.value = '';
+
+      // ...and reset the active filter state to match, so
+      // getFilteredReports() shows every report again.
+      activeKeyword = '';
+      activeTypeFilter = 'all';
+      activeCategoryFilter = 'all';
+      activeLocationFilter = '';
+
+      renderReports();
+    });
+
+    headerSearchInput.addEventListener('input', function () {
+      if (!categoriesSection.classList.contains('hidden')) {
+        activeCategorySearch = headerSearchInput.value.trim();
+        renderCategories();
+      } else {
+        activeHeaderSearch = headerSearchInput.value.trim();
+        renderReports();
+      }
+    });
+
+    headerSearchClearBtn.addEventListener('click', function () {
+      headerSearchInput.value = '';
+      if (!categoriesSection.classList.contains('hidden')) {
+        activeCategorySearch = '';
+        renderCategories();
+      } else {
+        activeHeaderSearch = '';
+        renderReports();
+      }
+      headerSearchInput.focus();
+    });
+
+    // ---------------------------------------------------------
+    // 5. DELETE FUNCTIONALITY
+    // ---------------------------------------------------------
+    // Use event delegation: one listener on the list container
+    // catches clicks on any Delete button, including ones added
+    // later by renderReports(). This avoids re-attaching a new
+    // listener every time the list is rebuilt.
+    function handleReportDeleteClick(event) {
+      if (!isAdminUser()) {
+        return;
+      }
+
+      // Only react to clicks on a Delete button
+      const deleteButton = event.target.closest('.btn-delete');
+      if (!deleteButton) {
+        return;
+      }
+
+      // The button's data-id tells us which report to remove
+      const reportId = deleteButton.getAttribute('data-id');
+
+      const confirmed = confirm('Are you sure you want to delete this report?');
+      if (!confirmed) {
+        return; // user cancelled — leave the report untouched
+      }
+
+      // Rebuild the array without the matching report
+      const index = reports.findIndex(function (r) { return r.id === reportId; });
+      if (index !== -1) {
+        reports.splice(index, 1);
+      }
+
+      // Persist the updated array so it survives a page refresh
+      saveReports();
+
+      // Refresh the list (falls back to the placeholder if empty)
+      // and update the dashboard counters
+      renderReports();
+      renderMyReports();
+      updateDashboard();
+    }
+
+    reportsList.addEventListener('click', handleReportDeleteClick);
+    recentReportsList.addEventListener('click', handleReportDeleteClick);
+    myReportsList.addEventListener('click', handleReportDeleteClick);
+
+    // ---------------------------------------------------------
+    // 6. DASHBOARD COUNTERS
+    // ---------------------------------------------------------
+    function updateDashboard() {
+      const totalReports = reports.length;
+      const lostReports = reports.filter(function (r) { return r.type === 'lost'; }).length;
+      const foundReports = reports.filter(function (r) { return r.type === 'found'; }).length;
+
+      totalCountEl.textContent = totalReports;
+      lostCountEl.textContent = lostReports;
+      foundCountEl.textContent = foundReports;
+    }
+
+    // ---------------------------------------------------------
+    // 7. INITIAL LOAD
+    // ---------------------------------------------------------
+    // Runs once when the page opens: pulls any saved reports out
+    // of localStorage, then renders the list and dashboard so the
+    // page reflects whatever was loaded (or stays empty if there
+    // was nothing saved).
+    loadCategories();
+    loadReports();
+    updateCategoryOptions();
+    renderReports();
+    renderMyReports();
+    renderCategories();
+    updateDashboard();
+    applyRoleNavigation();
+
+    // ---------------------------------------------------------
+    // Planned for later stages (not implemented yet):
+    // - Category and Location filters
+    // ---------------------------------------------------------
+  </script>
+
+</body>
+
+</html>
