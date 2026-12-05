@@ -70,7 +70,9 @@ This build focused on improving the Campus Lost & Found Management System dashbo
 - Added JavaScript permission guards for edit, save, and delete actions.
 - Kept Delete buttons Admin-only.
 
-## Current Demo Credentials
+## Retired Prototype Demo Credentials
+
+The following accounts were used for the original local HTML prototype only. They are not valid accounts in the final Next.js application.
 
 ### Admin
 
@@ -82,7 +84,7 @@ This build focused on improving the Campus Lost & Found Management System dashbo
 - Username: `student`
 - Password: `student123`
 
-## Storage Approach
+## Original Prototype Storage Approach
 
 - Reports continue to use `localStorage`.
 - Login session and role data continue to use `sessionStorage`.
@@ -107,4 +109,17 @@ This build focused on improving the Campus Lost & Found Management System dashbo
 
 - Live browser click-through testing could not be completed in the available test surface because local `file://` pages were blocked by the browser policy.
 - Code-level checks and JavaScript parsing were completed successfully.
-- The application remains a frontend-only localStorage/sessionStorage demo system.
+- These notes apply only to the pre-final HTML prototype.
+
+## Final Project Migration - December 5, 2026
+
+| Stage | Implemented work | Verification |
+| --- | --- | --- |
+| Next.js foundation | Installed Next.js and React in the existing repository; corrected the Windows path issue caused by the folder's ampersand. | Production build passed. |
+| React migration | Split the original static interface into 11 React components and retained the original CSS and interaction script. | Desktop login pixels matched the prototype before Auth UI changes; isolated browser regression passed. |
+| Database schema | Created the migration for `profiles`, `reports`, and `categories`, foreign keys, indexes, seeded categories and RLS. | Local PostgreSQL-engine tests passed; the team confirmed three cloud tables and seven seeded categories in Supabase. |
+| Authentication | Added email/password login, Student registration and password recovery; removed hardcoded demo login from the Next.js flow and verified roles through `profiles`. | Live API settings request passed; browser tests simulated authentication; the owner confirmed real Admin and Student sign-ins. Email registration/recovery still need a live check. |
+| Supabase CRUD | Replaced browser report/category persistence with authenticated Data API operations; mapped UUID ownership and separate claim status. | Isolated browser/SQL regression passed with actual schema and RLS; live CRUD verification pending. |
+| Submission preparation | Prepared documentation, AI records, testing checklist, deployment instructions and demo script; retained the original logo in Next.js static assets. | Final deployment and presentation recording pending. |
+
+The final app uses the Supabase database; old localStorage records are preserved but not automatically imported. Actual credentials are private. See the README and `docs/FINAL_TEST_CHECKLIST.md` for the remaining checks.
