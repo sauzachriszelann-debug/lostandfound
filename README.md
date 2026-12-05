@@ -77,6 +77,6 @@ Students may read all reports and categories, submit their own reports, and edit
 - [Presentation script](docs/PRESENTATION_SCRIPT.md)
 - [GitHub repository](https://github.com/sauzachriszelann-debug/lostandfound)
 
-The Next.js production build and isolated browser/database regression tests passed. The actual Admin and Student login were confirmed by the project owner. Complete the live CRUD, registration-email, and deployment checks before recording or submitting the final presentation.
+The Next.js production build and isolated browser/database regression tests passed. The actual Admin and Student login were confirmed by the project owner. The final schema, application, and documentation were pushed to GitHub. Complete the live CRUD, registration-email, and deployment checks before recording or submitting the final presentation.
 
 **Live deployment:** Pending until the Vercel project is connected and deployed.

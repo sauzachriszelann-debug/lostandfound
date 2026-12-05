@@ -21,7 +21,7 @@ Status meanings: `PASS (isolated)` = automated regression passed with test ident
 | 13 | Catalog keyword, report-type, category/location filters and Clear work | PASS (isolated core flows) | Pending live |
 | 14 | View Details and modal closing work | PASS (isolated) | Pending live |
 | 15 | Admin reads reports submitted by a Student | PASS (isolated) | Pending live |
-| 16 | Admin adds and edits Lost/Found reports | PASS (isolated) | Pending live |
+| 16 | Admin adds and edits Lost/Found reports | PASS (isolated Admin Found submission and edit) | Pending live |
 | 17 | Admin claim/unclaim preserves the original report type | PASS (isolated) | Pending live |
 | 18 | Admin deletes a disposable test report | PASS (isolated) | Pending live |
 | 19 | Admin creates, edits and deletes an unused test category | PASS (isolated) | Pending live |
@@ -36,7 +36,7 @@ Status meanings: `PASS (isolated)` = automated regression passed with test ident
 | 28 | Responsive login and dashboard layout | Login screenshots inspected; dashboard desktop inspected | Pending live mobile/tablet |
 | 29 | No JavaScript syntax errors / unexpected console errors | PASS (isolated) | Pending live |
 | 30 | Production Next.js build | PASS (local) | Pending Vercel |
-| 31 | Repository link and meaningful commit history visible | GitHub repository exists | Pending push verification |
+| 31 | Repository link and meaningful commit history visible | Three final-project commits pushed to GitHub main; local and remote tracking branch match | Push confirmed |
 | 32 | Live HTTPS deployment, correct Auth redirect and instructor access | Not yet verified | Pending live |
 
 ## Evidence to collect
